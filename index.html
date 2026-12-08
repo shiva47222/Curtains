@@ -124,6 +124,8 @@ const goldMaterial = new THREE.MeshStandardMaterial({
 
 // STATE
 
+let hasDragged = false;
+  
 let previousCurtainCount = 0;  
   
 let curtains = [];
@@ -290,6 +292,8 @@ renderer.domElement.addEventListener('pointerdown', event => {
   if (transitioning) return;
 
   dragging = true;
+  hasDragged = false;
+
   previousX = event.clientX;
   previousY = event.clientY;
 
@@ -310,6 +314,10 @@ renderer.domElement.addEventListener('pointermove', event => {
   const dx = event.clientX - previousX;
   const dy = event.clientY - previousY;
 
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+    hasDragged = true;
+  }
+
   yaw += dx * 0.004;
   pitch += dy * 0.003;
 
@@ -325,7 +333,7 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 renderer.domElement.addEventListener('click', event => {
-  if (transitioning || dragging) return;
+  if (transitioning || dragging || hasDragged) return;
 
   pointer.x = event.clientX / window.innerWidth * 2 - 1;
   pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;

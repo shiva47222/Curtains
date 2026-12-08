@@ -383,93 +383,40 @@ renderer.domElement.addEventListener('click', e => {
 const fade = document.getElementById('fade');
 
 
+
 function enterCurtain(curtain) {
   if (transitioning) return;
   transitioning = true;
 
   const panels = curtain.userData.panels;
-  const angle = curtain.userData.angle;
 
-  // Face the selected curtain
-  yaw = -angle;
-  updateCamera();
-
-  const start = performance.now();
-  const openingDuration = 2200;
-  const travelDuration = 1000;
-
-  // Save original panel positions
   const leftStart = panels[0].position.x;
   const rightStart = panels[1].position.x;
 
+  const duration = 1800;
+  const start = performance.now();
+
   function animateOpening(now) {
-    const elapsed = now - start;
-    const progress = Math.min(elapsed / openingDuration, 1);
+    const progress = Math.min((now - start) / duration, 1);
 
-    // Smooth, visible opening
-    const eased = progress * progress * (3 - 2 * progress);
-
-    panels[0].position.x = leftStart - eased * 3.2;
-    panels[1].position.x = rightStart + eased * 3.2;
+    // Slide both curtains away from the centre
+    panels[0].position.x = leftStart - progress * 3.5;
+    panels[1].position.x = rightStart + progress * 3.5;
 
     if (progress < 1) {
       requestAnimationFrame(animateOpening);
     } else {
-      // Curtains are now fully open.
-      // Pause to let the visitor see the opening.
-      setTimeout(() => {
-        travelThrough();
-      }, 500);
+      // Enter the new stage once curtains are open
+      generateStage();
+
+      // Reset the camera to the centre
+      camera.position.set(0, 1.65, 0);
+      yaw = 0;
+      pitch = 0;
+      updateCamera();
+
+      transitioning = false;
     }
-  }
-
-  function travelThrough() {
-    const travelStart = performance.now();
-    const cameraStart = camera.position.clone();
-
-    // Move towards the opening
-    const direction = new THREE.Vector3(
-      Math.sin(angle),
-      0,
-      Math.cos(angle)
-    );
-
-    function animateTravel(now) {
-      const elapsed = now - travelStart;
-      const progress = Math.min(elapsed / travelDuration, 1);
-
-      const eased = progress * progress * (3 - 2 * progress);
-
-      camera.position.copy(cameraStart).addScaledVector(
-        direction,
-        eased * 12
-      );
-
-      if (progress < 1) {
-        requestAnimationFrame(animateTravel);
-      } else {
-        // Fade out only after passing through
-        fade.style.opacity = '1';
-
-        setTimeout(() => {
-          camera.position.set(0, 1.65, 0);
-          yaw = 0;
-          pitch = 0;
-          updateCamera();
-
-          generateStage();
-
-          fade.style.opacity = '0';
-
-          setTimeout(() => {
-            transitioning = false;
-          }, 900);
-
-        }, 800);
-      }
-    }
-
-    requestAnimationFrame(animateTravel);
   }
 
   requestAnimationFrame(animateOpening);

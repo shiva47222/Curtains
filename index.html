@@ -382,6 +382,7 @@ renderer.domElement.addEventListener('click', e => {
 
 const fade = document.getElementById('fade');
 
+
 function enterCurtain(curtain) {
   if (transitioning) return;
   transitioning = true;
@@ -389,45 +390,86 @@ function enterCurtain(curtain) {
   const panels = curtain.userData.panels;
   const angle = curtain.userData.angle;
 
-  // Turn towards the chosen curtain
+  // Face the selected curtain
   yaw = -angle;
   updateCamera();
 
   const start = performance.now();
-  const duration = 1300;
+  const openingDuration = 2200;
+  const travelDuration = 1000;
+
+  // Save original panel positions
+  const leftStart = panels[0].position.x;
+  const rightStart = panels[1].position.x;
 
   function animateOpening(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / openingDuration, 1);
 
-    // Pull curtain panels apart
-    panels[0].position.x = -1.78 - eased * 2.7;
-    panels[1].position.x = 1.78 + eased * 2.7;
+    // Smooth, visible opening
+    const eased = progress * progress * (3 - 2 * progress);
+
+    panels[0].position.x = leftStart - eased * 3.2;
+    panels[1].position.x = rightStart + eased * 3.2;
 
     if (progress < 1) {
       requestAnimationFrame(animateOpening);
     } else {
-      // Fade out as we pass through the curtains
-      fade.style.opacity = '1';
-
+      // Curtains are now fully open.
+      // Pause to let the visitor see the opening.
       setTimeout(() => {
-        // Every stage is a completely new environment.
-        // No previous stage is stored or revisited.
-        yaw = 0;
-        pitch = 0;
-        camera.position.set(0, 1.65, 0);
-        updateCamera();
+        travelThrough();
+      }, 500);
+    }
+  }
 
-        generateStage();
+  function travelThrough() {
+    const travelStart = performance.now();
+    const cameraStart = camera.position.clone();
 
-        fade.style.opacity = '0';
+    // Move towards the opening
+    const direction = new THREE.Vector3(
+      Math.sin(angle),
+      0,
+      Math.cos(angle)
+    );
+
+    function animateTravel(now) {
+      const elapsed = now - travelStart;
+      const progress = Math.min(elapsed / travelDuration, 1);
+
+      const eased = progress * progress * (3 - 2 * progress);
+
+      camera.position.copy(cameraStart).addScaledVector(
+        direction,
+        eased * 12
+      );
+
+      if (progress < 1) {
+        requestAnimationFrame(animateTravel);
+      } else {
+        // Fade out only after passing through
+        fade.style.opacity = '1';
 
         setTimeout(() => {
-          transitioning = false;
-        }, 850);
+          camera.position.set(0, 1.65, 0);
+          yaw = 0;
+          pitch = 0;
+          updateCamera();
 
-      }, 850);
+          generateStage();
+
+          fade.style.opacity = '0';
+
+          setTimeout(() => {
+            transitioning = false;
+          }, 900);
+
+        }, 800);
+      }
     }
+
+    requestAnimationFrame(animateTravel);
   }
 
   requestAnimationFrame(animateOpening);

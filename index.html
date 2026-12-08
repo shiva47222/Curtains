@@ -43,7 +43,7 @@ const camera = new THREE.PerspectiveCamera(
   300
 );
 
-camera.position.set(0, 1.65, 0);
+camera.position.set(0, 1.73, 0);
 camera.rotation.order = 'YXZ';
 
 const renderer = new THREE.WebGLRenderer({
@@ -142,7 +142,7 @@ let previousY = 0;
 
 function createVelvetPanel() {
   const width = 3.55;
-  const height = 6.5;
+  const height = 5;
 
   const geometry = new THREE.PlaneGeometry(
     width,
@@ -202,7 +202,7 @@ function makeCurtain(angle) {
 
     panel.position.set(
       side * 1.78,
-      3.3,
+      2.5,
       0
     );
 
@@ -217,7 +217,7 @@ function makeCurtain(angle) {
     curtainMaterial
   );
 
-  valance.position.set(0, 6.65, 0);
+  valance.position.set(0, 5.15, 0);
   group.add(valance);
 
   // Gold rail
@@ -227,7 +227,7 @@ function makeCurtain(angle) {
     goldMaterial
   );
 
-  rail.position.set(0, 7.05, 0);
+  rail.position.set(0, 5.55, 0);
   group.add(rail);
 
   // Curtain illumination
@@ -427,7 +427,7 @@ function enterCurtain(curtain) {
 
         // Reset position but preserve viewing direction
 
-        camera.position.set(0, 1.65, 0);
+        camera.position.set(0, 1.73, 0);
 
         transitioning = false;
       }
@@ -454,7 +454,7 @@ function animate() {
 
   spotlight.position.set(
     camera.position.x,
-    18,
+    12,
     camera.position.z
   );
 
@@ -466,7 +466,7 @@ function animate() {
 
   beam.position.set(
     camera.position.x,
-    9,
+    6,
     camera.position.z
   );
 

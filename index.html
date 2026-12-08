@@ -1,84 +1,71 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Curtains</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    overflow: hidden;
-    background: #000;
-    font-family: Georgia, serif;
-    color: white;
-  }
-  canvas { display: block; }
-  #fade {
-    position: fixed;
-    inset: 0;
-    background: black;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .8s;
-  }
-  #start h1 {
-    font-size: clamp(30px, 6vw, 58px);
-    font-weight: normal;
-    letter-spacing: 5px;
-    margin: 0 20px 16px;
-  }
-  #start p {
-    color: #a89b92;
-    font: 13px Arial, sans-serif;
-    letter-spacing: 2px;
-    margin: 0 20px 40px;
-  }
-  button:hover { background: #63201f; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
 </style>
 </head>
-<body>
 
-<div id="fade"></div>
+<body>
 
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// -------------------------------
 // SCENE
-// -------------------------------
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 scene.fog = new THREE.Fog(0x000000, 24, 115);
 
 const camera = new THREE.PerspectiveCamera(
-  70, window.innerWidth / window.innerHeight, 0.1, 300
+  70,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  300
 );
+
 camera.position.set(0, 1.65, 0);
+camera.rotation.order = 'YXZ';
 
 const renderer = new THREE.WebGLRenderer({
   antialias: true
 });
+
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
+
 document.body.appendChild(renderer.domElement);
 
-// -------------------------------
-// WOODEN FLOOR TEXTURE
-// -------------------------------
+// FLOOR
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(2000, 2000),
   new THREE.MeshStandardMaterial({
     color: 0x493020,
-    roughness: 0.85,
-    metalness: 0
+    roughness: 0.85
   })
 );
 
@@ -86,58 +73,112 @@ floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// -------------------------------
 // LIGHTING
-// -------------------------------
 
-scene.add(new THREE.AmbientLight(0x302020, .3));
+scene.add(new THREE.AmbientLight(0x302020, 0.3));
 
 const spotlight = new THREE.SpotLight(
-  0xffe3bd, 150, 55, Math.PI / 5, .45, 1.4
+  0xffe3bd,
+  150,
+  55,
+  Math.PI / 5,
+  0.45,
+  1.4
 );
-spotlight.position.set(0, 18, 0);
+
 spotlight.castShadow = true;
 spotlight.shadow.mapSize.set(1024, 1024);
 scene.add(spotlight);
 
 const spotlightTarget = new THREE.Object3D();
-spotlightTarget.position.set(0, 0, 0);
 scene.add(spotlightTarget);
 spotlight.target = spotlightTarget;
 
-// Soft visible spotlight beam
 const beam = new THREE.Mesh(
   new THREE.ConeGeometry(5.5, 18, 32, 1, true),
   new THREE.MeshBasicMaterial({
     color: 0xffdfb2,
     transparent: true,
-    opacity: .035,
+    opacity: 0.035,
     side: THREE.DoubleSide,
     depthWrite: false
   })
 );
-beam.position.y = 9;
-beam.rotation.x = 0;
+
 scene.add(beam);
 
-// -------------------------------
-// CURTAINS
-// -------------------------------
+// SHARED MATERIALS
 
 const curtainMaterial = new THREE.MeshStandardMaterial({
-  color: 0x720c17,
-  roughness: .92,
-  metalness: 0
+  color: 0x8b101d,
+  roughness: 0.95,
+  metalness: 0,
+  side: THREE.DoubleSide
 });
 
 const goldMaterial = new THREE.MeshStandardMaterial({
   color: 0x98703b,
-  metalness: .65,
-  roughness: .4
+  metalness: 0.65,
+  roughness: 0.4
 });
+
+// STATE
 
 let curtains = [];
 let transitioning = false;
+
+let yaw = 0;
+let pitch = 0;
+
+let dragging = false;
+let previousX = 0;
+let previousY = 0;
+
+// CURTAIN FABRIC
+
+function createVelvetPanel() {
+  const width = 3.55;
+  const height = 6.5;
+
+  const geometry = new THREE.PlaneGeometry(
+    width,
+    height,
+    48,
+    32
+  );
+
+  const positions = geometry.attributes.position;
+
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+
+    const folds = Math.cos(x * 13) * 0.16;
+
+    const drape =
+      Math.pow(Math.abs(x) / (width / 2), 2) * 0.12;
+
+    const bottomCurve =
+      Math.pow((y + height / 2) / height, 2) *
+      0.10 *
+      Math.cos(x * 4);
+
+    positions.setZ(i, folds + drape + bottomCurve);
+  }
+
+  geometry.computeVertexNormals();
+
+  const panel = new THREE.Mesh(
+    geometry,
+    curtainMaterial
+  );
+
+  panel.castShadow = true;
+
+  return panel;
+}
+
+// CREATE CURTAIN
 
 function makeCurtain(angle) {
   const group = new THREE.Group();
@@ -147,216 +188,168 @@ function makeCurtain(angle) {
     0,
     Math.cos(angle) * 8
   );
+
   group.rotation.y = angle;
 
- 
-// Two flowing velvet curtain panels
-const panels = [];
+  const panels = [];
 
-function createVelvetPanel() {
-  const width = 3.55;
-  const height = 6.5;
+  for (const side of [-1, 1]) {
+    const panel = createVelvetPanel();
 
-  const geometry = new THREE.PlaneGeometry(
-    width, height, 48, 32
-  );
-
-  const positions = geometry.attributes.position;
-
-  // Create natural vertical velvet folds
-  for (let i = 0; i < positions.count; i++) {
-    const x = positions.getX(i);
-    const y = positions.getY(i);
-
-    // Deep vertical fabric pleats
-    const folds = Math.cos(x * 13) * 0.16;
-
-    // Slightly curved fabric edges
-    const drape = Math.pow(Math.abs(x) / (width / 2), 2) * 0.12;
-
-    // Gentle bottom edge
-    const bottomCurve = Math.pow(
-      (y + height / 2) / height, 2
-    ) * 0.10 * Math.cos(x * 4);
-
-    positions.setZ(
-      i,
-      folds + drape + bottomCurve
+    panel.position.set(
+      side * 1.78,
+      3.3,
+      0
     );
+
+    group.add(panel);
+    panels.push(panel);
   }
 
-  geometry.computeVertexNormals();
+  // Top valance
 
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x8b101d,
-    roughness: 0.95,
-    metalness: 0,
-    side: THREE.DoubleSide
-  });
-
-  const panel = new THREE.Mesh(geometry, material);
-  panel.castShadow = true;
-
-  return panel;
-}
-
-for (const side of [-1, 1]) {
-  const panel = createVelvetPanel();
-
-  panel.position.set(side * 1.78, 3.3, 0);
-
-  group.add(panel);
-  panels.push(panel);
-}
-
-  // Decorative top valance
   const valance = new THREE.Mesh(
-    new THREE.BoxGeometry(7.4, .65, .5),
+    new THREE.BoxGeometry(7.4, 0.65, 0.5),
     curtainMaterial
   );
+
   valance.position.set(0, 6.65, 0);
   group.add(valance);
 
-  // Gold curtain rail
+  // Gold rail
+
   const rail = new THREE.Mesh(
-    new THREE.BoxGeometry(7.7, .12, .55),
+    new THREE.BoxGeometry(7.7, 0.12, 0.55),
     goldMaterial
   );
+
   rail.position.set(0, 7.05, 0);
   group.add(rail);
+
+  // Curtain illumination
+
+  const light = new THREE.PointLight(
+    0xff5555,
+    18,
+    15
+  );
+
+  light.position.set(0, 4, 2);
+  group.add(light);
 
   group.userData.panels = panels;
   group.userData.angle = angle;
 
   scene.add(group);
-  const curtainLight = new THREE.PointLight(0xff5555, 18, 15);
-  curtainLight.position.set(0, 4, 2);
-  group.add(curtainLight);
   curtains.push(group);
 }
 
-// -------------------------------
-// GENERATE A NEW STAGE
-// -------------------------------
+// GENERATE STAGE
 
 function generateStage() {
-  // Remove every previous curtain
+  // Remove previous curtains and dispose of their geometry
+
   for (const curtain of curtains) {
     scene.remove(curtain);
-    curtain.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material && obj.material !== curtainMaterial &&
-          obj.material !== goldMaterial) {
-        if (Array.isArray(obj.material)) {
-          obj.material.forEach(m => m.dispose());
-        } else {
-          obj.material.dispose();
-        }
+
+    curtain.traverse(object => {
+      if (object.geometry) {
+        object.geometry.dispose();
       }
     });
   }
 
   curtains = [];
 
-  // Randomly choose 2, 3 or 4 entrances
+  // Random number of curtains: 2, 3 or 4
+
   const count = Math.floor(Math.random() * 3) + 2;
 
-  // Random starting orientation for the entire arrangement
+  // Random rotation of the arrangement
+
   const offset = Math.random() * Math.PI * 2;
 
-  // Distribute evenly across 360 degrees
+  // Evenly distribute around 360 degrees
+
   for (let i = 0; i < count; i++) {
-    const angle = offset + (i * Math.PI * 2 / count);
+    const angle = offset + i * Math.PI * 2 / count;
     makeCurtain(angle);
   }
 }
 
-// -------------------------------
-// CAMERA LOOK CONTROLS
-// -------------------------------
+// CAMERA CONTROLS
 
-let yaw = 0;
-let pitch = 0;
-let dragging = false;
-let previousX = 0;
-let previousY = 0;
-
-renderer.domElement.addEventListener('pointerdown', e => {
-  if (transitioning) return;
-  dragging = true;
-  previousX = e.clientX;
-  previousY = e.clientY;
-});
-
-window.addEventListener('pointerup', () => {
-  dragging = false;
-});
-
-window.addEventListener('pointermove', e => {
-  if (!dragging || transitioning) return;
-
-  const dx = e.clientX - previousX;
-  const dy = e.clientY - previousY;
-
-  yaw -= dx * .004;
-  pitch -= dy * .003;
-
-  pitch = Math.max(-.8, Math.min(.8, pitch));
-
-  previousX = e.clientX;
-  previousY = e.clientY;
-});
-
-// Touch and mouse both use pointer events.
 function updateCamera() {
-  camera.rotation.order = 'YXZ';
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 }
 
-// -------------------------------
+renderer.domElement.addEventListener('pointerdown', event => {
+  if (transitioning) return;
+
+  dragging = true;
+  previousX = event.clientX;
+  previousY = event.clientY;
+
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener('pointerup', () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener('pointercancel', () => {
+  dragging = false;
+});
+
+renderer.domElement.addEventListener('pointermove', event => {
+  if (!dragging || transitioning) return;
+
+  const dx = event.clientX - previousX;
+  const dy = event.clientY - previousY;
+
+  yaw -= dx * 0.004;
+  pitch -= dy * 0.003;
+
+  pitch = Math.max(-0.8, Math.min(0.8, pitch));
+
+  previousX = event.clientX;
+  previousY = event.clientY;
+});
+
 // CURTAIN SELECTION
-// -------------------------------
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-renderer.domElement.addEventListener('click', e => {
+renderer.domElement.addEventListener('click', event => {
   if (transitioning || dragging) return;
 
-  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  pointer.x = event.clientX / window.innerWidth * 2 - 1;
+  pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
   raycaster.setFromCamera(pointer, camera);
 
-  const objects = [];
-  curtains.forEach(c => {
-    c.userData.panels.forEach(p => objects.push(p));
-  });
+  const panels = curtains.flatMap(
+    curtain => curtain.userData.panels
+  );
 
-  const hits = raycaster.intersectObjects(objects);
+  const hits = raycaster.intersectObjects(panels);
 
   if (hits.length > 0) {
-    const selected = hits[0].object;
-    const parent = curtains.find(c =>
-      c.userData.panels.includes(selected)
+    const selected = curtains.find(curtain =>
+      curtain.userData.panels.includes(hits[0].object)
     );
-    if (parent) enterCurtain(parent);
+
+    if (selected) enterCurtain(selected);
   }
 });
 
-// -------------------------------
-// ENTERING A NEW STAGE
-// -------------------------------
-
-const fade = document.getElementById('fade');
-
-
-
-
+// ENTER CURTAIN
 
 function enterCurtain(curtain) {
   if (transitioning) return;
+
   transitioning = true;
 
   const panels = curtain.userData.panels;
@@ -370,8 +363,14 @@ function enterCurtain(curtain) {
 
   const start = performance.now();
 
+  // OPEN CURTAINS
+
   function animateOpening(now) {
-    const progress = Math.min((now - start) / openDuration, 1);
+    const progress = Math.min(
+      (now - start) / openDuration,
+      1
+    );
+
     const eased = progress * progress * (3 - 2 * progress);
 
     panels[0].position.x = leftStart - eased * 3.5;
@@ -383,6 +382,8 @@ function enterCurtain(curtain) {
       animateTravel();
     }
   }
+
+  // MOVE THROUGH CURTAINS
 
   function animateTravel() {
     const travelStart = performance.now();
@@ -396,7 +397,8 @@ function enterCurtain(curtain) {
 
     function move(now) {
       const progress = Math.min(
-        (now - travelStart) / travelDuration, 1
+        (now - travelStart) / travelDuration,
+        1
       );
 
       const eased = progress * progress * (3 - 2 * progress);
@@ -409,11 +411,12 @@ function enterCurtain(curtain) {
       if (progress < 1) {
         requestAnimationFrame(move);
       } else {
-        // Preserve the camera's viewing direction.
-        // Generate a completely new stage around the visitor.
+        // Generate a completely new stage
+
         generateStage();
 
-        // Reposition at the centre without changing camera rotation.
+        // Reset position but preserve viewing direction
+
         camera.position.set(0, 1.65, 0);
 
         transitioning = false;
@@ -426,20 +429,19 @@ function enterCurtain(curtain) {
   requestAnimationFrame(animateOpening);
 }
 
+// START
 
-// START THE EXPERIENCE IMMEDIATELY
 generateStage();
 
-// -------------------------------
-// RENDER LOOP
-// -------------------------------
+// ANIMATION LOOP
 
 function animate() {
   requestAnimationFrame(animate);
 
   updateCamera();
 
-  // Keep the spotlight and beam above the visitor
+  // Spotlight follows the visitor
+
   spotlight.position.set(
     camera.position.x,
     18,
@@ -463,15 +465,18 @@ function animate() {
 
 animate();
 
-// -------------------------------
-// RESPONSIVE WINDOW
-// -------------------------------
+// RESIZE
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
 });
+
 </script>
 </body>
 </html>

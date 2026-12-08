@@ -383,40 +383,76 @@ renderer.domElement.addEventListener('click', e => {
 const fade = document.getElementById('fade');
 
 
-
 function enterCurtain(curtain) {
   if (transitioning) return;
   transitioning = true;
 
   const panels = curtain.userData.panels;
+  const angle = curtain.userData.angle;
 
   const leftStart = panels[0].position.x;
   const rightStart = panels[1].position.x;
 
-  const duration = 1800;
+  const openDuration = 1800;
+  const travelDuration = 1200;
+
   const start = performance.now();
 
   function animateOpening(now) {
-    const progress = Math.min((now - start) / duration, 1);
+    const progress = Math.min((now - start) / openDuration, 1);
+    const eased = progress * progress * (3 - 2 * progress);
 
-    // Slide both curtains away from the centre
-    panels[0].position.x = leftStart - progress * 3.5;
-    panels[1].position.x = rightStart + progress * 3.5;
+    panels[0].position.x = leftStart - eased * 3.5;
+    panels[1].position.x = rightStart + eased * 3.5;
 
     if (progress < 1) {
       requestAnimationFrame(animateOpening);
     } else {
-      // Enter the new stage once curtains are open
-      generateStage();
-
-      // Reset the camera to the centre
-      camera.position.set(0, 1.65, 0);
-      yaw = 0;
-      pitch = 0;
-      updateCamera();
-
-      transitioning = false;
+      animateTravel();
     }
+  }
+
+  function animateTravel() {
+    const travelStart = performance.now();
+    const cameraStart = camera.position.clone();
+
+    // Direction towards the selected curtains
+    const direction = new THREE.Vector3(
+      Math.sin(angle),
+      0,
+      Math.cos(angle)
+    );
+
+    function move(now) {
+      const progress = Math.min(
+        (now - travelStart) / travelDuration, 1
+      );
+
+      const eased = progress * progress * (3 - 2 * progress);
+
+      camera.position.copy(cameraStart).addScaledVector(
+        direction,
+        eased * 12
+      );
+
+      if (progress < 1) {
+        requestAnimationFrame(move);
+      } else {
+        // Generate the next completely new stage
+        generateStage();
+
+        camera.position.set(0, 1.65, 0);
+
+        // Face the direction of the entrance just used
+        yaw = -angle;
+        pitch = 0;
+        updateCamera();
+
+        transitioning = false;
+      }
+    }
+
+    requestAnimationFrame(move);
   }
 
   requestAnimationFrame(animateOpening);

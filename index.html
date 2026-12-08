@@ -14,18 +14,6 @@
     color: white;
   }
   canvas { display: block; }
-  #instructions {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: rgba(255,255,255,.6);
-    font: 12px Arial, sans-serif;
-    letter-spacing: 1px;
-    text-align: center;
-    pointer-events: none;
-    white-space: nowrap;
-  }
   #fade {
     position: fixed;
     inset: 0;
@@ -51,9 +39,6 @@
 </head>
 <body>
 
-<div id="instructions">
-  DRAG TO LOOK AROUND · CLICK A CURTAIN TO ENTER
-</div>
 <div id="fade"></div>
 
 <script type="module">
@@ -164,20 +149,65 @@ function makeCurtain(angle) {
   );
   group.rotation.y = angle;
 
-  // Two opening curtain panels
-  const panels = [];
+ 
+// Two flowing velvet curtain panels
+const panels = [];
 
-  for (const side of [-1, 1]) {
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(3.55, 6.5, .3),
-      curtainMaterial.clone()
+function createVelvetPanel() {
+  const width = 3.55;
+  const height = 6.5;
+
+  const geometry = new THREE.PlaneGeometry(
+    width, height, 48, 32
+  );
+
+  const positions = geometry.attributes.position;
+
+  // Create natural vertical velvet folds
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+
+    // Deep vertical fabric pleats
+    const folds = Math.cos(x * 13) * 0.16;
+
+    // Slightly curved fabric edges
+    const drape = Math.pow(Math.abs(x) / (width / 2), 2) * 0.12;
+
+    // Gentle bottom edge
+    const bottomCurve = Math.pow(
+      (y + height / 2) / height, 2
+    ) * 0.10 * Math.cos(x * 4);
+
+    positions.setZ(
+      i,
+      folds + drape + bottomCurve
     );
-
-    panel.position.set(side * 1.78, 3.3, 0);
-    panel.castShadow = true;
-    group.add(panel);
-    panels.push(panel);
   }
+
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x8b101d,
+    roughness: 0.95,
+    metalness: 0,
+    side: THREE.DoubleSide
+  });
+
+  const panel = new THREE.Mesh(geometry, material);
+  panel.castShadow = true;
+
+  return panel;
+}
+
+for (const side of [-1, 1]) {
+  const panel = createVelvetPanel();
+
+  panel.position.set(side * 1.78, 3.3, 0);
+
+  group.add(panel);
+  panels.push(panel);
+}
 
   // Decorative top valance
   const valance = new THREE.Mesh(

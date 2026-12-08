@@ -124,6 +124,8 @@ const goldMaterial = new THREE.MeshStandardMaterial({
 
 // STATE
 
+let previousCurtainCount = 0;  
+  
 let curtains = [];
 let transitioning = false;
 
@@ -247,30 +249,30 @@ function makeCurtain(angle) {
 // GENERATE STAGE
 
 function generateStage() {
-  // Remove previous curtains and dispose of their geometry
-
+  // Remove previous curtains
   for (const curtain of curtains) {
     scene.remove(curtain);
 
     curtain.traverse(object => {
-      if (object.geometry) {
-        object.geometry.dispose();
-      }
+      if (object.geometry) object.geometry.dispose();
     });
   }
 
   curtains = [];
 
-  // Random number of curtains: 2, 3 or 4
+  // Randomly choose 2–5, excluding the previous count
+  let count;
 
-  const count = Math.floor(Math.random() * 3) + 2;
+  do {
+    count = Math.floor(Math.random() * 4) + 2;
+  } while (count === previousCurtainCount);
 
-  // Random rotation of the arrangement
+  previousCurtainCount = count;
 
+  // Random rotation
   const offset = Math.random() * Math.PI * 2;
 
-  // Evenly distribute around 360 degrees
-
+  // Distribute curtains evenly around 360 degrees
   for (let i = 0; i < count; i++) {
     const angle = offset + i * Math.PI * 2 / count;
     makeCurtain(angle);

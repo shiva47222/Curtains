@@ -384,6 +384,7 @@ const fade = document.getElementById('fade');
 
 
 
+
 function enterCurtain(curtain) {
   if (transitioning) return;
   transitioning = true;
@@ -438,13 +439,10 @@ function enterCurtain(curtain) {
       if (progress < 1) {
         requestAnimationFrame(move);
       } else {
-        // Preserve the camera's viewing direction.
-        // Generate a completely new stage around the visitor.
+        // Generate a new stage without resetting the camera.
         generateStage();
 
-        // Reposition at the centre without changing camera rotation.
-        camera.position.set(0, 1.65, 0);
-
+        // Keep the camera exactly where it arrived.
         transitioning = false;
       }
     }

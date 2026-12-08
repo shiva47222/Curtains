@@ -459,7 +459,16 @@ function enterCurtain(curtain) {
 
 document.getElementById('enter').addEventListener('click', () => {
   document.getElementById('start').style.display = 'none';
+  // Generate a completely new stage
   generateStage();
+
+  // Reset camera position to centre of new stage
+  camera.position.set(0, 1.65, 0);
+
+  // Preserve current viewing direction
+  // Do not reset yaw or pitch
+
+  transitioning = false;
 });
 
 // -------------------------------

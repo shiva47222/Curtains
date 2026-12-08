@@ -219,9 +219,9 @@ function makeCurtain(angle) {
   const group = new THREE.Group();
 
   group.position.set(
-    Math.sin(angle) * 12,
+    Math.sin(angle) * 8,
     0,
-    Math.cos(angle) * 12
+    Math.cos(angle) * 8
   );
   group.rotation.y = angle;
 
@@ -260,6 +260,9 @@ function makeCurtain(angle) {
   group.userData.angle = angle;
 
   scene.add(group);
+  const curtainLight = new THREE.PointLight(0xff5555, 18, 15);
+  curtainLight.position.set(0, 4, 2);
+  group.add(curtainLight);
   curtains.push(group);
 }
 

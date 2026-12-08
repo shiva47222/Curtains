@@ -310,8 +310,8 @@ renderer.domElement.addEventListener('pointermove', event => {
   const dx = event.clientX - previousX;
   const dy = event.clientY - previousY;
 
-  yaw -= dx * 0.004;
-  pitch -= dy * 0.003;
+  yaw += dx * 0.004;
+  pitch += dy * 0.003;
 
   pitch = Math.max(-0.8, Math.min(0.8, pitch));
 

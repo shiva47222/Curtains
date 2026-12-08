@@ -383,6 +383,7 @@ renderer.domElement.addEventListener('click', e => {
 const fade = document.getElementById('fade');
 
 
+
 function enterCurtain(curtain) {
   if (transitioning) return;
   transitioning = true;
@@ -416,7 +417,6 @@ function enterCurtain(curtain) {
     const travelStart = performance.now();
     const cameraStart = camera.position.clone();
 
-    // Direction towards the selected curtains
     const direction = new THREE.Vector3(
       Math.sin(angle),
       0,
@@ -438,15 +438,12 @@ function enterCurtain(curtain) {
       if (progress < 1) {
         requestAnimationFrame(move);
       } else {
-        // Generate the next completely new stage
+        // Preserve the camera's viewing direction.
+        // Generate a completely new stage around the visitor.
         generateStage();
 
+        // Reposition at the centre without changing camera rotation.
         camera.position.set(0, 1.65, 0);
-
-        // Face the direction of the entrance just used
-        yaw = -angle;
-        pitch = 0;
-        updateCamera();
 
         transitioning = false;
       }

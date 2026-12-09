@@ -232,12 +232,13 @@ function makeCurtain(angle) {
   // Curtain illumination
 
   const light = new THREE.PointLight(
-    0xff8888,
-    45,
-    24
+    0xff7777,
+    30,
+    28,
+    2
   );
 
-  light.position.set(0, 4, 2);
+  light.position.set(0, 3.5, 2.5);
   group.add(light);
 
   group.userData.panels = panels;

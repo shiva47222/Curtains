@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,6 +104,7 @@ let previousCurtainCount = 0;
 
 let curtains = [];
 let rubbleGroup = null;
+let smallRubbleGroup = null;
 
 let transitioning = false;
 let terminalDestination = false;
@@ -207,7 +209,7 @@ function makeCurtain(angle) {
   curtains.push(group);
 }
 
-// CREATE RUBBLE
+// CREATE LARGE RUBBLE
 
 function createRubble(angle) {
   const group = new THREE.Group();
@@ -228,12 +230,12 @@ function createRubble(angle) {
     0.8,
     1
   );
-  
+
   rubbleLight.position.set(0, 14, -8);
-  
+
   const rubbleTarget = new THREE.Object3D();
   rubbleTarget.position.set(0, 3, 0);
-  
+
   group.add(rubbleLight, rubbleTarget);
   rubbleLight.target = rubbleTarget;
 
@@ -308,9 +310,52 @@ function createRubble(angle) {
   rubbleGroup = group;
 }
 
+// CREATE SMALL SCATTERED RUBBLE
+
+function createSmallRubble() {
+  const count = Math.floor(Math.random() * 4) + 1;
+
+  const group = new THREE.Group();
+
+  for (let i = 0; i < count; i++) {
+    const width = 0.3 + Math.random() * 0.5;
+    const height = 0.2 + Math.random() * 0.4;
+    const depth = 0.3 + Math.random() * 0.5;
+
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+
+    const material = rubbleMaterials[
+      Math.floor(Math.random() * rubbleMaterials.length)
+    ];
+
+    const debris = new THREE.Mesh(geometry, material);
+
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 2 + Math.random() * 5;
+
+    debris.position.set(
+      Math.cos(angle) * radius,
+      height / 2,
+      Math.sin(angle) * radius
+    );
+
+    debris.rotation.set(
+      Math.random() * 0.5,
+      Math.random() * Math.PI,
+      Math.random() * 0.5
+    );
+
+    group.add(debris);
+  }
+
+  scene.add(group);
+  smallRubbleGroup = group;
+}
+
 // GENERATE STAGE
 
 function generateStage(allowRubble = false, angle = 0) {
+
   // REMOVE PREVIOUS CURTAINS
 
   for (const curtain of curtains) {
@@ -323,7 +368,7 @@ function generateStage(allowRubble = false, angle = 0) {
 
   curtains = [];
 
-  // REMOVE PREVIOUS RUBBLE
+  // REMOVE PREVIOUS LARGE RUBBLE
 
   if (rubbleGroup) {
     scene.remove(rubbleGroup);
@@ -335,24 +380,36 @@ function generateStage(allowRubble = false, angle = 0) {
     rubbleGroup = null;
   }
 
+  // REMOVE PREVIOUS SMALL RUBBLE
+
+  if (smallRubbleGroup) {
+    scene.remove(smallRubbleGroup);
+
+    smallRubbleGroup.traverse(object => {
+      if (object.geometry) object.geometry.dispose();
+    });
+
+    smallRubbleGroup = null;
+  }
+
   terminalDestination = false;
 
   // DESTINATION GENERATION
-  
+
   const random = Math.random();
-  
+
   // 10% CHANCE OF LARGE RUBBLE PILE
-  
+
   if (allowRubble && random < 0.10) {
     createRubble(angle);
     terminalDestination = true;
     return;
   }
-  
+
   // GENERATE CURTAINS
-  
+
   // 20% CHANCE OF SMALL RUBBLE ALONGSIDE CURTAINS
-  
+
   const hasSmallRubble = Math.random() < 0.20;
 
   let count;
@@ -370,9 +427,8 @@ function generateStage(allowRubble = false, angle = 0) {
   }
 
   if (hasSmallRubble) {
-  createSmallRubble();
+    createSmallRubble();
   }
-  
 }
 
 // CAMERA CONTROLS
@@ -520,22 +576,25 @@ function enterCurtain(curtain) {
       } else {
         generateStage(true, angle);
 
+        // POSITION CAMERA BASED ON DESTINATION
+
         if (terminalDestination && rubbleGroup) {
           camera.position.set(
             -Math.sin(angle) * 3,
             1.73,
             -Math.cos(angle) * 3
           );
-        
+
           faceDestination(rubbleGroup);
-        
+
         } else {
           camera.position.set(0, 1.73, 0);
-        
+
           if (curtains.length > 0) {
             faceDestination(curtains[0]);
           }
         }
+
         transitioning = false;
       }
     }

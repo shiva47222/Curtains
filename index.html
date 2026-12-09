@@ -1,33 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Curtains</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curtains</title>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-  margin: 0;
-  overflow: hidden;
-  background: #000;
-}
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
 
-canvas {
-  display: block;
-  touch-action: none;
-}
-</style>
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+  </style>
 </head>
 
 <body>
-
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // SCENE
 
@@ -45,13 +43,10 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.set(0, 1.73, 0);
 camera.rotation.order = 'YXZ';
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
@@ -78,7 +73,7 @@ scene.add(floor);
 
 scene.add(new THREE.AmbientLight(0x302020, 0.3));
 
-// SHARED MATERIALS
+// MATERIALS
 
 const curtainMaterial = new THREE.MeshStandardMaterial({
   color: 0x8b101d,
@@ -93,35 +88,17 @@ const goldMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.4
 });
 
-// RUBBLE MATERIALS
-
 const rubbleMaterials = [
-  new THREE.MeshStandardMaterial({
-    color: 0x625e58,
-    roughness: 1
-  }),
-  new THREE.MeshStandardMaterial({
-    color: 0x81796e,
-    roughness: 1
-  }),
-  new THREE.MeshStandardMaterial({
-    color: 0x494743,
-    roughness: 1
-  }),
-  new THREE.MeshStandardMaterial({
-    color: 0x76695c,
-    roughness: 1
-  }),
-  new THREE.MeshStandardMaterial({
-    color: 0x393938,
-    roughness: 1
-  })
+  new THREE.MeshStandardMaterial({ color: 0x625e58, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x81796e, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x494743, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x76695c, roughness: 1 }),
+  new THREE.MeshStandardMaterial({ color: 0x393938, roughness: 1 })
 ];
 
 // STATE
 
 let hasDragged = false;
-
 let previousCurtainCount = 0;
 
 let curtains = [];
@@ -143,13 +120,7 @@ function createVelvetPanel() {
   const width = 3.55;
   const height = 5;
 
-  const geometry = new THREE.PlaneGeometry(
-    width,
-    height,
-    48,
-    32
-  );
-
+  const geometry = new THREE.PlaneGeometry(width, height, 48, 32);
   const positions = geometry.attributes.position;
 
   for (let i = 0; i < positions.count; i++) {
@@ -157,9 +128,7 @@ function createVelvetPanel() {
     const y = positions.getY(i);
 
     const folds = Math.cos(x * 13) * 0.16;
-
-    const drape =
-      Math.pow(Math.abs(x) / (width / 2), 2) * 0.12;
+    const drape = Math.pow(Math.abs(x) / (width / 2), 2) * 0.12;
 
     const bottomCurve =
       Math.pow((y + height / 2) / height, 2) *
@@ -171,12 +140,7 @@ function createVelvetPanel() {
 
   geometry.computeVertexNormals();
 
-  const panel = new THREE.Mesh(
-    geometry,
-    curtainMaterial
-  );
-
-  return panel;
+  return new THREE.Mesh(geometry, curtainMaterial);
 }
 
 // CREATE CURTAIN
@@ -192,8 +156,6 @@ function makeCurtain(angle) {
 
   group.rotation.y = angle;
 
-  // STATIONARY SPOTLIGHT
-
   const spotlight = new THREE.SpotLight(
     0xffe3bd,
     250,
@@ -208,29 +170,19 @@ function makeCurtain(angle) {
   const spotlightTarget = new THREE.Object3D();
   spotlightTarget.position.set(0, 2.5, 0);
 
-  group.add(spotlight);
-  group.add(spotlightTarget);
-
+  group.add(spotlight, spotlightTarget);
   spotlight.target = spotlightTarget;
-
-  // CURTAIN PANELS
 
   const panels = [];
 
   for (const side of [-1, 1]) {
     const panel = createVelvetPanel();
 
-    panel.position.set(
-      side * 1.78,
-      2.5,
-      0
-    );
+    panel.position.set(side * 1.78, 2.5, 0);
 
     group.add(panel);
     panels.push(panel);
   }
-
-  // TOP VALANCE
 
   const valance = new THREE.Mesh(
     new THREE.BoxGeometry(7.4, 0.65, 0.5),
@@ -240,8 +192,6 @@ function makeCurtain(angle) {
   valance.position.set(0, 5.15, 0);
   group.add(valance);
 
-  // GOLD RAIL
-
   const rail = new THREE.Mesh(
     new THREE.BoxGeometry(7.7, 0.12, 0.55),
     goldMaterial
@@ -249,8 +199,6 @@ function makeCurtain(angle) {
 
   rail.position.set(0, 5.55, 0);
   group.add(rail);
-
-  // CURTAIN DATA
 
   group.userData.panels = panels;
   group.userData.angle = angle;
@@ -262,10 +210,7 @@ function makeCurtain(angle) {
 // CREATE RUBBLE
 
 function createRubble(angle) {
-
   const group = new THREE.Group();
-
-  // Position rubble where the selected curtain was
 
   group.position.set(
     Math.sin(angle) * 8,
@@ -274,8 +219,6 @@ function createRubble(angle) {
   );
 
   group.rotation.y = angle;
-
-  // RUBBLE SPOTLIGHT
 
   const rubbleLight = new THREE.SpotLight(
     0xffe3bd,
@@ -291,15 +234,12 @@ function createRubble(angle) {
   const rubbleTarget = new THREE.Object3D();
   rubbleTarget.position.set(0, 1.5, 0);
 
-  group.add(rubbleLight);
-  group.add(rubbleTarget);
-
+  group.add(rubbleLight, rubbleTarget);
   rubbleLight.target = rubbleTarget;
 
   // BROKEN BUILDING FRAGMENTS
 
   for (let i = 0; i < 65; i++) {
-
     const width = 0.5 + Math.random() * 1.5;
     const height = 0.3 + Math.random() * 0.9;
     const depth = 0.5 + Math.random() * 1.2;
@@ -307,31 +247,19 @@ function createRubble(angle) {
     const x = (Math.random() - 0.5) * 7;
     const z = (Math.random() - 0.5) * 2.8;
 
-    // Higher towards the centre,
-    // lower towards the edges
-
-    const moundHeight =
-      4.8 * Math.max(0, 1 - Math.abs(x) / 4);
+    const moundHeight = 4.8 * Math.max(0, 1 - Math.abs(x) / 4);
 
     const y =
       height / 2 +
-      Math.random() *
-      Math.max(0.1, moundHeight - height / 2);
+      Math.random() * Math.max(0.1, moundHeight - height / 2);
 
-    const geometry = new THREE.BoxGeometry(
-      width,
-      height,
-      depth
-    );
+    const geometry = new THREE.BoxGeometry(width, height, depth);
 
     const material = rubbleMaterials[
       Math.floor(Math.random() * rubbleMaterials.length)
     ];
 
-    const debris = new THREE.Mesh(
-      geometry,
-      material
-    );
+    const debris = new THREE.Mesh(geometry, material);
 
     debris.position.set(x, y, z);
 
@@ -344,10 +272,9 @@ function createRubble(angle) {
     group.add(debris);
   }
 
-  // LARGER BROKEN CONCRETE SLABS
+  // LARGER CONCRETE SLABS
 
   for (let i = 0; i < 8; i++) {
-
     const slab = new THREE.Mesh(
       new THREE.BoxGeometry(
         1.5 + Math.random() * 2,
@@ -374,26 +301,22 @@ function createRubble(angle) {
     group.add(slab);
   }
 
-  group.scale.set(2, 2, 2);
-  
-  scene.add(group);
+  group.scale.set(2, 4, 2);
 
+  scene.add(group);
   rubbleGroup = group;
 }
 
 // GENERATE STAGE
 
 function generateStage(allowRubble = false, angle = 0) {
-
   // REMOVE PREVIOUS CURTAINS
 
   for (const curtain of curtains) {
     scene.remove(curtain);
 
     curtain.traverse(object => {
-      if (object.geometry) {
-        object.geometry.dispose();
-      }
+      if (object.geometry) object.geometry.dispose();
     });
   }
 
@@ -402,34 +325,26 @@ function generateStage(allowRubble = false, angle = 0) {
   // REMOVE PREVIOUS RUBBLE
 
   if (rubbleGroup) {
-
     scene.remove(rubbleGroup);
 
     rubbleGroup.traverse(object => {
-      if (object.geometry) {
-        object.geometry.dispose();
-      }
+      if (object.geometry) object.geometry.dispose();
     });
 
     rubbleGroup = null;
   }
 
-  // RESET TERMINAL STATE
-
   terminalDestination = false;
 
-  // 50% CHANCE OF RUBBLE
+  // 10% CHANCE OF RUBBLE
 
-  if (allowRubble && Math.random() < 0.25) {
-
+  if (allowRubble && Math.random() < 0.1) {
     createRubble(angle);
-
     terminalDestination = true;
-
     return;
   }
 
-  // OTHERWISE GENERATE CURTAINS
+  // GENERATE CURTAINS
 
   let count;
 
@@ -439,17 +354,10 @@ function generateStage(allowRubble = false, angle = 0) {
 
   previousCurtainCount = count;
 
-  // RANDOM ROTATION
-
   const offset = Math.random() * Math.PI * 2;
 
-  // DISTRIBUTE CURTAINS EVENLY
-
   for (let i = 0; i < count; i++) {
-    const curtainAngle =
-      offset + i * Math.PI * 2 / count;
-
-    makeCurtain(curtainAngle);
+    makeCurtain(offset + i * Math.PI * 2 / count);
   }
 }
 
@@ -460,10 +368,7 @@ function updateCamera() {
   camera.rotation.x = pitch;
 }
 
-// FACE A DESTINATION HEAD-ON
-
 function faceDestination(object) {
-
   if (!object) return;
 
   const direction = new THREE.Vector3(
@@ -478,7 +383,9 @@ function faceDestination(object) {
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
 }
-  
+
+// POINTER CONTROLS
+
 renderer.domElement.addEventListener('pointerdown', event => {
   if (transitioning) return;
 
@@ -524,29 +431,17 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 renderer.domElement.addEventListener('click', event => {
-
-  // No interaction at the rubble destination
-
-  if (
-    transitioning ||
-    dragging ||
-    hasDragged ||
-    terminalDestination
-  ) return;
+  if (transitioning || dragging || hasDragged || terminalDestination) return;
 
   pointer.x = event.clientX / window.innerWidth * 2 - 1;
   pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
   raycaster.setFromCamera(pointer, camera);
 
-  const panels = curtains.flatMap(
-    curtain => curtain.userData.panels
-  );
-
+  const panels = curtains.flatMap(curtain => curtain.userData.panels);
   const hits = raycaster.intersectObjects(panels);
 
   if (hits.length > 0) {
-
     const selected = curtains.find(curtain =>
       curtain.userData.panels.includes(hits[0].object)
     );
@@ -573,15 +468,8 @@ function enterCurtain(curtain) {
 
   const start = performance.now();
 
-  // OPEN CURTAINS
-
   function animateOpening(now) {
-
-    const progress = Math.min(
-      (now - start) / openDuration,
-      1
-    );
-
+    const progress = Math.min((now - start) / openDuration, 1);
     const eased = progress * progress * (3 - 2 * progress);
 
     panels[0].position.x = leftStart - eased * 3.5;
@@ -594,10 +482,7 @@ function enterCurtain(curtain) {
     }
   }
 
-  // MOVE THROUGH CURTAINS
-
   function animateTravel() {
-
     const travelStart = performance.now();
     const cameraStart = camera.position.clone();
 
@@ -608,12 +493,7 @@ function enterCurtain(curtain) {
     );
 
     function move(now) {
-
-      const progress = Math.min(
-        (now - travelStart) / travelDuration,
-        1
-      );
-
+      const progress = Math.min((now - travelStart) / travelDuration, 1);
       const eased = progress * progress * (3 - 2 * progress);
 
       camera.position.copy(cameraStart).addScaledVector(
@@ -624,23 +504,16 @@ function enterCurtain(curtain) {
       if (progress < 1) {
         requestAnimationFrame(move);
       } else {
-
-        // GENERATE NEXT DESTINATION
-        
         generateStage(true, angle);
-        
-        // RESET CAMERA POSITION
-        
+
         camera.position.set(0, 1.73, 0);
-        
-        // FACE THE NEW DESTINATION
-        
+
         if (terminalDestination && rubbleGroup) {
           faceDestination(rubbleGroup);
         } else if (curtains.length > 0) {
           faceDestination(curtains[0]);
         }
-        
+
         transitioning = false;
       }
     }
@@ -662,7 +535,6 @@ function animate() {
   requestAnimationFrame(animate);
 
   updateCamera();
-
   renderer.render(scene, camera);
 }
 
@@ -674,12 +546,8 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
-
 </script>
 </body>
 </html>

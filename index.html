@@ -233,12 +233,12 @@ function makeCurtain(angle) {
 
   const light = new THREE.PointLight(
     0xff7777,
+    25,
     35,
-    30,
     2
   );
 
-  light.position.set(0, 3.5, -1);
+  light.position.set(0, 3.5, 3);
   group.add(light);
 
   group.userData.panels = panels;

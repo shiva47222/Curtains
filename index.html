@@ -459,6 +459,29 @@ function updateCamera() {
   camera.rotation.x = pitch;
 }
 
+// RESET CAMERA TO FACE A CURTAIN
+
+function faceNewCurtain() {
+
+  // Choose the first generated curtain
+  const targetCurtain = curtains[0];
+
+  if (!targetCurtain) return;
+
+  // Face directly towards the selected curtain
+  const direction = new THREE.Vector3(
+    targetCurtain.position.x,
+    0,
+    targetCurtain.position.z
+  ).normalize();
+
+  yaw = Math.atan2(-direction.x, -direction.z);
+  pitch = 0;
+
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+}
+  
 renderer.domElement.addEventListener('pointerdown', event => {
   if (transitioning) return;
 
@@ -606,14 +629,19 @@ function enterCurtain(curtain) {
       } else {
 
         // GENERATE NEXT DESTINATION
-
+        
         generateStage(true, angle);
-
+        
         // RESET CAMERA POSITION
-        // Preserve viewing direction
-
+        
         camera.position.set(0, 1.73, 0);
-
+        
+        // FACE THE NEW CURTAINS
+        
+        if (!terminalDestination) {
+          faceNewCurtain();
+        }
+        
         transitioning = false;
       }
     }

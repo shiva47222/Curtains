@@ -78,15 +78,15 @@ scene.add(new THREE.AmbientLight(0x302020, 0.3));
 
 const spotlight = new THREE.SpotLight(
   0xffe3bd,
-  150,
-  55,
-  Math.PI / 5,
-  0.45,
-  1.4
+  250,
+  65,
+  Math.PI / 2.5,
+  0.6,
+  1.2
 );
 
 spotlight.castShadow = true;
-spotlight.shadow.mapSize.set(1024, 1024);
+spotlight.shadow.mapSize.set(2048, 2048);
 scene.add(spotlight);
 
 const spotlightTarget = new THREE.Object3D();
@@ -230,16 +230,6 @@ function makeCurtain(angle) {
   group.add(rail);
 
   // Curtain illumination
-  
-  const light = new THREE.PointLight(
-    0xff7777,
-    40,
-    35,
-    2
-  );
-
-  light.position.set(0, 3.5, 3);
-  group.add(light);
 
   group.userData.panels = panels;
   group.userData.angle = angle;

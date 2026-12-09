@@ -333,10 +333,17 @@ function createSmallRubble() {
     const angle = Math.random() * Math.PI * 2;
     const radius = 2 + Math.random() * 5;
 
+    const selectedCurtain =
+      curtains[Math.floor(Math.random() * curtains.length)];
+    
+    const curtainAngle = selectedCurtain.userData.angle;
+    
+    const radius = 4 + Math.random() * 2;
+    
     debris.position.set(
-      Math.cos(angle) * radius,
+      Math.sin(curtainAngle) * radius,
       height / 2,
-      Math.sin(angle) * radius
+      Math.cos(curtainAngle) * radius
     );
 
     debris.rotation.set(
@@ -400,7 +407,7 @@ function generateStage(allowRubble = false, angle = 0) {
 
   // 5% CHANCE OF LARGE RUBBLE PILE
 
-  if (allowRubble && random < 0.05) {
+  if (allowRubble && random < 0.1) {
     createRubble(angle);
     terminalDestination = true;
     return;
@@ -410,7 +417,7 @@ function generateStage(allowRubble = false, angle = 0) {
 
   // 20% CHANCE OF SMALL RUBBLE ALONGSIDE CURTAINS
 
-  const hasSmallRubble = Math.random() < 0.20;
+  const hasSmallRubble = Math.random() < 0.75;
 
   let count;
 

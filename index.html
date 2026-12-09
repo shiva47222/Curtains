@@ -27,7 +27,9 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// SCENE
+// --------------------------------------------------
+// SCENE SETUP
+// --------------------------------------------------
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -52,7 +54,9 @@ renderer.toneMappingExposure = 1.2;
 
 document.body.appendChild(renderer.domElement);
 
+// --------------------------------------------------
 // FLOOR
+// --------------------------------------------------
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(2000, 2000),
@@ -69,11 +73,15 @@ floor.receiveShadow = false;
 
 scene.add(floor);
 
+// --------------------------------------------------
 // LIGHTING
+// --------------------------------------------------
 
 scene.add(new THREE.AmbientLight(0x302020, 0.3));
 
+// --------------------------------------------------
 // MATERIALS
+// --------------------------------------------------
 
 const curtainMaterial = new THREE.MeshStandardMaterial({
   color: 0x8b101d,
@@ -96,7 +104,9 @@ const rubbleMaterials = [
   new THREE.MeshStandardMaterial({ color: 0x393938, roughness: 1 })
 ];
 
+// --------------------------------------------------
 // STATE
+// --------------------------------------------------
 
 let hasDragged = false;
 let previousCurtainCount = 0;
@@ -115,7 +125,9 @@ let dragging = false;
 let previousX = 0;
 let previousY = 0;
 
+// --------------------------------------------------
 // CURTAIN FABRIC
+// --------------------------------------------------
 
 function createVelvetPanel() {
   const width = 3.55;
@@ -144,7 +156,9 @@ function createVelvetPanel() {
   return new THREE.Mesh(geometry, curtainMaterial);
 }
 
+// --------------------------------------------------
 // CREATE CURTAIN
+// --------------------------------------------------
 
 function makeCurtain(angle) {
   const group = new THREE.Group();
@@ -156,6 +170,8 @@ function makeCurtain(angle) {
   );
 
   group.rotation.y = angle;
+
+  // Spotlight
 
   const spotlight = new THREE.SpotLight(
     0xffe3bd,
@@ -174,6 +190,8 @@ function makeCurtain(angle) {
   group.add(spotlight, spotlightTarget);
   spotlight.target = spotlightTarget;
 
+  // Curtain panels
+
   const panels = [];
 
   for (const side of [-1, 1]) {
@@ -185,6 +203,8 @@ function makeCurtain(angle) {
     panels.push(panel);
   }
 
+  // Valance
+
   const valance = new THREE.Mesh(
     new THREE.BoxGeometry(7.4, 0.65, 0.5),
     curtainMaterial
@@ -192,6 +212,8 @@ function makeCurtain(angle) {
 
   valance.position.set(0, 5.15, 0);
   group.add(valance);
+
+  // Gold rail
 
   const rail = new THREE.Mesh(
     new THREE.BoxGeometry(7.7, 0.12, 0.55),
@@ -208,7 +230,9 @@ function makeCurtain(angle) {
   curtains.push(group);
 }
 
+// --------------------------------------------------
 // CREATE LARGE RUBBLE
+// --------------------------------------------------
 
 function createRubble(angle) {
   const group = new THREE.Group();
@@ -220,6 +244,8 @@ function createRubble(angle) {
   );
 
   group.rotation.y = angle;
+
+  // Rubble spotlight
 
   const rubbleLight = new THREE.SpotLight(
     0xffe3bd,
@@ -238,7 +264,7 @@ function createRubble(angle) {
   group.add(rubbleLight, rubbleTarget);
   rubbleLight.target = rubbleTarget;
 
-  // BROKEN BUILDING FRAGMENTS
+  // Broken building fragments
 
   for (let i = 0; i < 65; i++) {
     const width = 0.5 + Math.random() * 1.5;
@@ -273,7 +299,7 @@ function createRubble(angle) {
     group.add(debris);
   }
 
-  // LARGER CONCRETE SLABS
+  // Larger concrete slabs
 
   for (let i = 0; i < 8; i++) {
     const slab = new THREE.Mesh(
@@ -309,9 +335,11 @@ function createRubble(angle) {
   rubbleGroup = group;
 }
 
+// --------------------------------------------------
 // CREATE SMALL RUBBLE
 // Replaces one curtain at its exact position.
-// Uses the same spotlight settings as the curtain.
+// Uses matching curtain spotlight settings.
+// --------------------------------------------------
 
 function createSmallRubble(angle) {
   const group = new THREE.Group();
@@ -324,7 +352,7 @@ function createSmallRubble(angle) {
 
   group.rotation.y = angle;
 
-  // MATCHING CURTAIN SPOTLIGHT
+  // Matching curtain spotlight
 
   const rubbleLight = new THREE.SpotLight(
     0xffe3bd,
@@ -343,7 +371,7 @@ function createSmallRubble(angle) {
   group.add(rubbleLight, rubbleTarget);
   rubbleLight.target = rubbleTarget;
 
-  // RUBBLE FRAGMENTS
+  // Rubble fragments
 
   const count = Math.floor(Math.random() * 4) + 1;
 
@@ -379,11 +407,13 @@ function createSmallRubble(angle) {
   smallRubbleGroup = group;
 }
 
+// --------------------------------------------------
 // GENERATE STAGE
+// --------------------------------------------------
 
 function generateStage(allowRubble = false, angle = 0) {
 
-  // REMOVE PREVIOUS CURTAINS
+  // Remove previous curtains
 
   for (const curtain of curtains) {
     scene.remove(curtain);
@@ -395,7 +425,7 @@ function generateStage(allowRubble = false, angle = 0) {
 
   curtains = [];
 
-  // REMOVE PREVIOUS LARGE RUBBLE
+  // Remove previous large rubble
 
   if (rubbleGroup) {
     scene.remove(rubbleGroup);
@@ -407,7 +437,7 @@ function generateStage(allowRubble = false, angle = 0) {
     rubbleGroup = null;
   }
 
-  // REMOVE PREVIOUS SMALL RUBBLE
+  // Remove previous small rubble
 
   if (smallRubbleGroup) {
     scene.remove(smallRubbleGroup);
@@ -421,11 +451,9 @@ function generateStage(allowRubble = false, angle = 0) {
 
   terminalDestination = false;
 
-  // DESTINATION GENERATION
+  // Large rubble destination: 1% chance
 
   const random = Math.random();
-
-  // 1% CHANCE OF LARGE RUBBLE PILE
 
   if (allowRubble && random < 0.01) {
     createRubble(angle);
@@ -433,7 +461,7 @@ function generateStage(allowRubble = false, angle = 0) {
     return;
   }
 
-  // GENERATE CURTAINS
+  // Generate curtain count
 
   let count;
 
@@ -445,16 +473,16 @@ function generateStage(allowRubble = false, angle = 0) {
 
   const offset = Math.random() * Math.PI * 2;
 
-  // 10% CHANCE OF REPLACING ONE CURTAIN WITH SMALL RUBBLE
-  // Small rubble cannot appear on the initial page.
+  // Small rubble replaces one curtain: 10% chance.
+  // It cannot appear on the initial page.
 
   const hasSmallRubble = allowRubble && Math.random() < 0.1;
-
-  // SELECT EXACTLY ONE CURTAIN POSITION TO REPLACE
 
   const replacedIndex = hasSmallRubble
     ? Math.floor(Math.random() * count)
     : -1;
+
+  // Create curtains and rubble
 
   for (let i = 0; i < count; i++) {
     const curtainAngle = offset + i * Math.PI * 2 / count;
@@ -467,7 +495,9 @@ function generateStage(allowRubble = false, angle = 0) {
   }
 }
 
+// --------------------------------------------------
 // CAMERA CONTROLS
+// --------------------------------------------------
 
 function updateCamera() {
   camera.rotation.y = yaw;
@@ -490,7 +520,9 @@ function faceDestination(object) {
   camera.rotation.x = pitch;
 }
 
+// --------------------------------------------------
 // POINTER CONTROLS
+// --------------------------------------------------
 
 renderer.domElement.addEventListener('pointerdown', event => {
   if (transitioning) return;
@@ -531,7 +563,9 @@ renderer.domElement.addEventListener('pointermove', event => {
   previousY = event.clientY;
 });
 
+// --------------------------------------------------
 // CURTAIN SELECTION
+// --------------------------------------------------
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -556,7 +590,9 @@ renderer.domElement.addEventListener('click', event => {
   }
 });
 
+// --------------------------------------------------
 // ENTER CURTAIN
+// --------------------------------------------------
 
 function enterCurtain(curtain) {
   if (transitioning || terminalDestination) return;
@@ -574,6 +610,8 @@ function enterCurtain(curtain) {
 
   const start = performance.now();
 
+  // Open curtain animation
+
   function animateOpening(now) {
     const progress = Math.min((now - start) / openDuration, 1);
     const eased = progress * progress * (3 - 2 * progress);
@@ -587,6 +625,8 @@ function enterCurtain(curtain) {
       animateTravel();
     }
   }
+
+  // Camera travel animation
 
   function animateTravel() {
     const travelStart = performance.now();
@@ -612,7 +652,7 @@ function enterCurtain(curtain) {
       } else {
         generateStage(true, angle);
 
-        // POSITION CAMERA BASED ON DESTINATION
+        // Position camera based on destination
 
         if (terminalDestination && rubbleGroup) {
           camera.position.set(
@@ -641,12 +681,16 @@ function enterCurtain(curtain) {
   requestAnimationFrame(animateOpening);
 }
 
-// START
+// --------------------------------------------------
+// INITIALIZE SCENE
+// --------------------------------------------------
 
 generateStage();
 faceDestination(curtains[0]);
 
+// --------------------------------------------------
 // ANIMATION LOOP
+// --------------------------------------------------
 
 function animate() {
   requestAnimationFrame(animate);
@@ -657,7 +701,9 @@ function animate() {
 
 animate();
 
-// RESIZE
+// --------------------------------------------------
+// WINDOW RESIZE
+// --------------------------------------------------
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

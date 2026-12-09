@@ -329,16 +329,13 @@ function createSmallRubble() {
 
     const debris = new THREE.Mesh(geometry, material);
 
-    const selectedCurtain =
-      curtains[Math.floor(Math.random() * curtains.length)];
-
-    const curtainAngle = selectedCurtain.userData.angle;
-    const radius = 4 + Math.random() * 2;
-
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 2 + Math.random() * 5;
+    
     debris.position.set(
-      Math.sin(curtainAngle) * radius,
+      Math.sin(angle) * radius,
       height / 2,
-      Math.cos(curtainAngle) * radius
+      Math.cos(angle) * radius
     );
 
     debris.rotation.set(

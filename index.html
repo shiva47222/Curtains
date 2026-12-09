@@ -506,14 +506,22 @@ function enterCurtain(curtain) {
       } else {
         generateStage(true, angle);
 
-        camera.position.set(0, 1.73, 0);
-
         if (terminalDestination && rubbleGroup) {
+          camera.position.set(
+            -Math.sin(angle) * 3,
+            1.73,
+            -Math.cos(angle) * 3
+          );
+        
           faceDestination(rubbleGroup);
-        } else if (curtains.length > 0) {
-          faceDestination(curtains[0]);
+        
+        } else {
+          camera.position.set(0, 1.73, 0);
+        
+          if (curtains.length > 0) {
+            faceDestination(curtains[0]);
+          }
         }
-
         transitioning = false;
       }
     }

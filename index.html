@@ -398,9 +398,9 @@ function generateStage(allowRubble = false, angle = 0) {
 
   const random = Math.random();
 
-  // 10% CHANCE OF LARGE RUBBLE PILE
+  // 5% CHANCE OF LARGE RUBBLE PILE
 
-  if (allowRubble && random < 0.10) {
+  if (allowRubble && random < 0.05) {
     createRubble(angle);
     terminalDestination = true;
     return;

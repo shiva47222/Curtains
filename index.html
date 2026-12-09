@@ -222,7 +222,7 @@ function createRubble(angle) {
 
   const rubbleLight = new THREE.SpotLight(
     0xffe3bd,
-    500,
+    1200,
     60,
     Math.PI / 2,
     0.8,
@@ -302,6 +302,7 @@ function createRubble(angle) {
   }
 
   group.scale.set(2, 4, 2);
+  group.add(new THREE.AmbientLight(0xffffff, 1.5));
 
   scene.add(group);
   rubbleGroup = group;

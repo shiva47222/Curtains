@@ -222,18 +222,18 @@ function createRubble(angle) {
 
   const rubbleLight = new THREE.SpotLight(
     0xffe3bd,
-    350,
-    28,
-    Math.PI / 3,
-    0.9,
-    1.5
+    500,
+    60,
+    Math.PI / 2,
+    0.8,
+    1
   );
-
-  rubbleLight.position.set(0, 9, -4);
-
+  
+  rubbleLight.position.set(0, 14, -8);
+  
   const rubbleTarget = new THREE.Object3D();
-  rubbleTarget.position.set(0, 1.5, 0);
-
+  rubbleTarget.position.set(0, 3, 0);
+  
   group.add(rubbleLight, rubbleTarget);
   rubbleLight.target = rubbleTarget;
 

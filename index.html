@@ -230,12 +230,10 @@ function makeCurtain(angle) {
   group.add(rail);
 
   // Curtain illumination
-
-  const lightIntensity = 100 / curtains.length;
   
   const light = new THREE.PointLight(
     0xff7777,
-    lightIntensity,
+    40,
     35,
     2
   );

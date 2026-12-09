@@ -55,7 +55,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMappingExposure = 1.15;
 
 document.body.appendChild(renderer.domElement);
 
@@ -75,7 +75,7 @@ scene.add(floor);
 
 // LIGHTING
 
-scene.add(new THREE.AmbientLight(0x302020, 0.3));
+scene.add(new THREE.AmbientLight(0x402020, 0.65));
 
 const spotlight = new THREE.SpotLight(
   0xffe3bd,
@@ -110,7 +110,7 @@ scene.add(beam);
 // SHARED MATERIALS
 
 const curtainMaterial = new THREE.MeshStandardMaterial({
-  color: 0x8b101d,
+  color: 0x781522,
   roughness: 0.95,
   metalness: 0,
   side: THREE.DoubleSide
@@ -232,14 +232,14 @@ function makeCurtain(angle) {
 
   // Curtain illumination
 
-  const light = new THREE.PointLight(
-    0xff5555,
-    18,
-    15
+  const fillLight = new THREE.PointLight(
+    0xff7777,
+    12,
+    25
   );
 
-  light.position.set(0, 4, 2);
-  group.add(light);
+  fillLight.position.set(0, 3, 5);
+  group.add(fillLight);
 
   group.userData.panels = panels;
   group.userData.angle = angle;

@@ -425,9 +425,9 @@ function generateStage(allowRubble = false, angle = 0) {
 
   const random = Math.random();
 
-  // 5% CHANCE OF LARGE RUBBLE PILE
+  // 1% CHANCE OF LARGE RUBBLE PILE
 
-  if (allowRubble && random < 0.05) {
+  if (allowRubble && random < 0.01) {
     createRubble(angle);
     terminalDestination = true;
     return;
@@ -445,10 +445,10 @@ function generateStage(allowRubble = false, angle = 0) {
 
   const offset = Math.random() * Math.PI * 2;
 
-  // 25% CHANCE OF REPLACING ONE CURTAIN WITH SMALL RUBBLE
+  // 10% CHANCE OF REPLACING ONE CURTAIN WITH SMALL RUBBLE
   // Small rubble cannot appear on the initial page.
 
-  const hasSmallRubble = allowRubble && Math.random() < 0.25;
+  const hasSmallRubble = allowRubble && Math.random() < 0.1;
 
   // SELECT EXACTLY ONE CURTAIN POSITION TO REPLACE
 

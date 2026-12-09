@@ -58,6 +58,23 @@ renderer.toneMappingExposure = 1.2;
 
 document.body.appendChild(renderer.domElement);
 
+// FLOOR
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(2000, 2000),
+  new THREE.MeshStandardMaterial({
+    color: 0x493020,
+    roughness: 0.85,
+    metalness: 0
+  })
+);
+
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
+floor.receiveShadow = false;
+
+scene.add(floor);
+  
 // LIGHTING
 
 // Very subtle ambient illumination.
@@ -151,26 +168,25 @@ function makeCurtain(angle) {
 
   group.rotation.y = angle;
 
-  // STATIONARY SPOTLIGHT FOR THIS CURTAIN
-
+  // ISOLATED SPOTLIGHT FOR EACH CURTAIN
+  
   const spotlight = new THREE.SpotLight(
     0xffe3bd,
     250,
-    65,
-    Math.PI / 2.5,
-    0.85,
-    1.2
+    18,
+    Math.PI / 7,
+    0.7,
+    2
   );
-
-  spotlight.position.set(0, 4, 6);
-
+  
+  spotlight.position.set(0, 4, 5);
+  
   const spotlightTarget = new THREE.Object3D();
-
   spotlightTarget.position.set(0, 2.5, 0);
-
+  
   group.add(spotlight);
   group.add(spotlightTarget);
-
+  
   spotlight.target = spotlightTarget;
 
   // The light stays with its curtain installation.

@@ -459,20 +459,16 @@ function updateCamera() {
   camera.rotation.x = pitch;
 }
 
-// RESET CAMERA TO FACE A CURTAIN
+// FACE A DESTINATION HEAD-ON
 
-function faceNewCurtain() {
+function faceDestination(object) {
 
-  // Choose the first generated curtain
-  const targetCurtain = curtains[0];
+  if (!object) return;
 
-  if (!targetCurtain) return;
-
-  // Face directly towards the selected curtain
   const direction = new THREE.Vector3(
-    targetCurtain.position.x,
+    object.position.x,
     0,
-    targetCurtain.position.z
+    object.position.z
   ).normalize();
 
   yaw = Math.atan2(-direction.x, -direction.z);
@@ -636,10 +632,12 @@ function enterCurtain(curtain) {
         
         camera.position.set(0, 1.73, 0);
         
-        // FACE THE NEW CURTAINS
+        // FACE THE NEW DESTINATION
         
-        if (!terminalDestination) {
-          faceNewCurtain();
+        if (terminalDestination && rubble) {
+          faceDestination(rubble);
+        } else if (curtains.length > 0) {
+          faceDestination(curtains[0]);
         }
         
         transitioning = false;
@@ -655,6 +653,7 @@ function enterCurtain(curtain) {
 // START
 
 generateStage();
+faceDestination(curtains[0]);
 
 // ANIMATION LOOP
 

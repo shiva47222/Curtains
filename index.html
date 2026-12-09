@@ -168,18 +168,19 @@ function makeCurtain(angle) {
 
   group.rotation.y = angle;
 
-  // ISOLATED SPOTLIGHT FOR EACH CURTAIN
+  // STATIONARY SPOTLIGHT FOR EACH CURTAIN
   
   const spotlight = new THREE.SpotLight(
     0xffe3bd,
     250,
-    18,
-    Math.PI / 7,
-    0.7,
-    2
+    25,
+    Math.PI / 3,
+    0.8,
+    1.5
   );
   
-  spotlight.position.set(0, 4, 5);
+  // Position light on the visitor-facing side
+  spotlight.position.set(0, 4, -5);
   
   const spotlightTarget = new THREE.Object3D();
   spotlightTarget.position.set(0, 2.5, 0);

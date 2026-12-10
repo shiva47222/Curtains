@@ -462,11 +462,11 @@ function generateStage(allowRubble = false, angle = 0) {
     isInitialStage = false;
   }
 
-  // Large rubble destination: 1% chance
+  // Large rubble destination: 5% chance
 
   const random = Math.random();
 
-  if (allowRubble && random < 0.01) {
+  if (allowRubble && random < 0.05) {
     createRubble(angle);
     terminalDestination = true;
     return;
@@ -484,10 +484,10 @@ function generateStage(allowRubble = false, angle = 0) {
 
   const offset = Math.random() * Math.PI * 2;
 
-  // Small rubble replaces one curtain: 10% chance.
+  // Small rubble replaces one curtain: 15% chance.
   // It cannot appear on the initial page.
 
-  const hasSmallRubble = allowRubble && Math.random() < 0.1;
+  const hasSmallRubble = allowRubble && Math.random() < 0.15;
 
   const replacedIndex = hasSmallRubble
     ? Math.floor(Math.random() * count)

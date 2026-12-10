@@ -125,6 +125,10 @@ let dragging = false;
 let previousX = 0;
 let previousY = 0;
 
+// Initial page restriction
+let initialAllowedCurtain = null;
+let isInitialStage = true;
+
 // --------------------------------------------------
 // CURTAIN FABRIC
 // --------------------------------------------------
@@ -451,6 +455,13 @@ function generateStage(allowRubble = false, angle = 0) {
 
   terminalDestination = false;
 
+  // Once the first curtain has been entered,
+  // all subsequent stages have unrestricted access.
+
+  if (allowRubble) {
+    isInitialStage = false;
+  }
+
   // Large rubble destination: 1% chance
 
   const random = Math.random();
@@ -492,6 +503,14 @@ function generateStage(allowRubble = false, angle = 0) {
     } else {
       makeCurtain(curtainAngle);
     }
+  }
+
+  // Randomly select the only accessible curtain
+  // on the initial page.
+
+  if (isInitialStage && curtains.length > 0) {
+    initialAllowedCurtain =
+      curtains[Math.floor(Math.random() * curtains.length)];
   }
 }
 
@@ -586,7 +605,17 @@ renderer.domElement.addEventListener('click', event => {
       curtain.userData.panels.includes(hits[0].object)
     );
 
-    if (selected) enterCurtain(selected);
+    if (selected) {
+
+      // Only the randomly selected curtain can be
+      // entered on the initial page.
+
+      if (isInitialStage && selected !== initialAllowedCurtain) {
+        return;
+      }
+
+      enterCurtain(selected);
+    }
   }
 });
 
